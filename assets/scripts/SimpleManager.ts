@@ -15,7 +15,7 @@ export class SimpleManager extends Component {
 
   start() {
     this.leftPoker.node.on(SQUEEZING_EVENT, this.onSqueeze, this);
-    this.rightPoker.node.on(RESETTING_EVENT, this.onReset, this);
+    this.leftPoker.node.on(RESETTING_EVENT, this.onReset, this);
   }
 
   update(deltaTime: number) {
@@ -26,7 +26,6 @@ export class SimpleManager extends Component {
       this.leftPoker.isOpened != this.rightPoker.isOpened &&
       this.leftPoker.isOpened
     ) {
-      this.rightPoker.reset();
       this.rightPoker.flipUp();
     } else if (
       this.leftPoker.isOpened != this.rightPoker.isOpened &&

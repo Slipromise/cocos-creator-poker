@@ -1389,7 +1389,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 454,
-      "height": 163
+      "height": 90
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -1410,7 +1410,7 @@
     "node": {
       "__id__": 56
     },
-    "_enabled": false,
+    "_enabled": true,
     "__prefab": {
       "__id__": 60
     },
@@ -1532,7 +1532,7 @@
     "node": {
       "__id__": 23
     },
-    "_enabled": false,
+    "_enabled": true,
     "__prefab": {
       "__id__": 67
     },
@@ -1554,7 +1554,7 @@
     "node": {
       "__id__": 23
     },
-    "_enabled": false,
+    "_enabled": true,
     "__prefab": {
       "__id__": 69
     },

@@ -11,7 +11,6 @@ import {
   CCBoolean,
   CCFloat,
   Vec2,
-  Size,
   sys,
   EventTouch,
   EventMouse,
@@ -21,7 +20,7 @@ import {
   v2,
   size,
   Graphics,
-  log,
+  Camera,
 } from "cc";
 import getFoldGraphic from "./FoldFormula";
 
@@ -190,7 +189,7 @@ export class PokerCard extends Component {
     if (this._currentSpriteFrame == null) return;
     const { TOP, RIGHT, BOTTOM, LEFT } = this;
 
-    let _startVector: Vec3 | Vec2 = event.getLocation();
+    let _startVector: Vec3 | Vec2 = event.getUILocation();
     _startVector = this._UITransform.convertToNodeSpaceAR(
       v3(_startVector.x, _startVector.y, 0)
     );
@@ -214,7 +213,7 @@ export class PokerCard extends Component {
         ? 0
         : _startVector.y;
 
-    this._startDragPosition = v2(_startVector.x / RIGHT, _startVector.y / TOP);
+    this._startDragPosition = v2(_startVector.x, _startVector.y);
   }
 
   _onDragging(event: EventTouch | EventMouse) {
@@ -225,7 +224,7 @@ export class PokerCard extends Component {
       return;
 
     const { TOP, RIGHT, BOTTOM, LEFT } = this;
-    let _draggingVector: Vec2 | Vec3 = event.getLocation();
+    let _draggingVector: Vec2 | Vec3 = event.getUILocation();
     let offsetX: number;
     let offsetY: number;
     let graphicVectors: Vec2[];
@@ -236,27 +235,22 @@ export class PokerCard extends Component {
     _draggingVector.y = this._startDragPosition.y == 0 ? 0 : _draggingVector.y;
 
     if (
-      Math.abs(this._startDragPosition.x * RIGHT) <
-        Math.abs(_draggingVector.x) ||
-      Math.abs(this._startDragPosition.y * TOP) < Math.abs(_draggingVector.y)
+      Math.abs(this._startDragPosition.x) < Math.abs(_draggingVector.x) ||
+      Math.abs(this._startDragPosition.y) < Math.abs(_draggingVector.y)
     )
       return;
 
-    offsetX = Math.abs(_draggingVector.x - this._startDragPosition.x * RIGHT);
-    offsetY = Math.abs(_draggingVector.y - this._startDragPosition.y * TOP);
+    offsetX = Math.abs(_draggingVector.x - this._startDragPosition.x);
+    offsetY = Math.abs(_draggingVector.y - this._startDragPosition.y);
 
     if (offsetX == 0 && offsetY == 0) return;
-
-    // log(offsetX);
-    // log(RIGHT);
-    // log(this.squeezingRange);
 
     if (
       offsetX > RIGHT * 4 * this.squeezingRange ||
       offsetY > TOP * 4 * this.squeezingRange
     ) {
-      //   this.reset();
-      //   this.flipUp();
+      this.reset();
+      this.flipUp();
       return;
     }
 
@@ -274,21 +268,18 @@ export class PokerCard extends Component {
         ? BOTTOM + offsetY
         : 0;
 
-    this._currentDragPosition = v2(
-      _draggingVector.x / RIGHT,
-      _draggingVector.y / TOP
-    );
+    this._currentDragPosition = v2(_draggingVector.x, _draggingVector.y);
 
     graphicVectors = getFoldGraphic(
-      v2(this._startDragPosition.x * RIGHT, this._startDragPosition.y * TOP),
+      v2(this._startDragPosition.x, this._startDragPosition.y),
       v2(_draggingVector.x, _draggingVector.y),
       size(this._UITransform.width, this._UITransform.height)
     );
 
     this.node.emit(
       SQUEEZING_EVENT,
-      this._startDragPosition,
-      this._currentDragPosition
+      v2(this._startDragPosition).divide2f(this.RIGHT, this.TOP),
+      v2(this._currentDragPosition).divide2f(this.RIGHT, this.TOP)
     );
 
     this._setMaskGraghic(graphicVectors);
@@ -330,22 +321,11 @@ export class PokerCard extends Component {
         ? 0
         : 1;
 
-    // log(
-    //   "this._valueNodeUITransform.anchorX",
-    //   this._valueNodeUITransform.anchorX
-    // );
-    // log(
-    //   "this._valueNodeUITransform.anchorY",
-    //   this._valueNodeUITransform.anchorY
-    // );
-
     this.valueNode.position = v3(
-      this._currentDragPosition.x * RIGHT,
-      this._currentDragPosition.y * TOP,
+      this._currentDragPosition.x,
+      this._currentDragPosition.y,
       0
     );
-
-    // log("this._currentDragPosition", this._currentDragPosition);
 
     this.valueNode.angle =
       this._startDragPosition.x == 0 || this._startDragPosition.y == 0
@@ -358,24 +338,29 @@ export class PokerCard extends Component {
           2;
 
     shadowPosition = v3(
-      (vectors[0].x + vectors[1].x) / 2,
-      (vectors[0].y + vectors[1].y) / 2,
-      0
+      this._valueNodeUITransform.anchorX == 0.5
+        ? 0
+        : this._valueNodeUITransform.anchorX == 0
+        ? this._valueNodeUITransform.anchorY == 0.5
+          ? -(vectors[0].x + vectors[1].x) / 2 + this.RIGHT
+          : (vectors[0].x + vectors[1].x) / 2 + this.RIGHT
+        : this._valueNodeUITransform.anchorY == 0.5
+        ? -(vectors[0].x + vectors[1].x) / 2 + this.LEFT
+        : (vectors[0].x + vectors[1].x) / 2 + this.LEFT,
+      this._valueNodeUITransform.anchorY == 0.5
+        ? 0
+        : this._valueNodeUITransform.anchorY == 0
+        ? -(vectors[0].y + vectors[1].y) / 2 + this.TOP
+        : -(vectors[0].y + vectors[1].y) / 2 + this.BOTTOM
     );
 
-    // log("shadowPosition", shadowPosition);
-    // // TODO: 陰影有問題
-    // shadowPosition = this._UITransform.convertToWorldSpaceAR(shadowPosition);
-    // log("shadowPosition", shadowPosition);
-    // shadowPosition =
-    //   this._valueNodeUITransform.convertToNodeSpaceAR(shadowPosition);
     this.shadowNode.angle =
       this._startDragPosition.y == 0
         ? 90
         : this._startDragPosition.x == 0
         ? 0
         : 180 - this.valueNode.angle / 2;
-    log("shadowPosition", shadowPosition);
+
     this.shadowNode.setPosition(shadowPosition);
   }
 
@@ -437,13 +422,9 @@ export class PokerCard extends Component {
   }
 
   flipUp() {
-    // log("flipUp");
     if (this._isOpened && this._currentSpriteFrame != null) return;
-    // log("flipUp-1");
     if (this.isAuto && !this.isSqueezable) return;
-    // log("flipUp-2");
     if (this._currentSpriteFrame == null) return;
-    // log("flipUp---");
     this._isOpened = true;
     this._animation.play(this._animation.clips[0].name);
   }
@@ -462,15 +443,18 @@ export class PokerCard extends Component {
     const { TOP, RIGHT } = this;
     let graphicVectors;
 
-    this._startDragPosition = startDraggingPosition;
-    this._currentDragPosition = draggingPosition;
+    this._startDragPosition = v2(
+      startDraggingPosition.x * this.RIGHT,
+      startDraggingPosition.y * this.TOP
+    );
+    this._currentDragPosition = v2(
+      draggingPosition.x * this.RIGHT,
+      draggingPosition.y * this.TOP
+    );
 
     graphicVectors = getFoldGraphic(
-      v2(this._startDragPosition.x * RIGHT, this._startDragPosition.y * TOP),
-      v2(
-        this._currentDragPosition.x * RIGHT,
-        this._currentDragPosition.y * TOP
-      ),
+      v2(this._startDragPosition.x, this._startDragPosition.y),
+      v2(this._currentDragPosition.x, this._currentDragPosition.y),
       size(this._UITransform.width, this._UITransform.height)
     );
 
