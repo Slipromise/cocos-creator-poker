@@ -369,14 +369,14 @@ export class PokerCard extends Component {
       const node = this.fingerPrintNodes[i];
       node.active =
         !this._isOpened &&
-        (this._currentDragPosition.x != 0 || this._currentDragPosition.y != 0);
+        (this._startDragPosition.x != 0 || this._startDragPosition.y != 0);
     }
 
     this.touchArea.enabled = !this.isAuto && !this.isSqueezable;
 
     this.shadowNode.active =
       !this._isOpened &&
-      (this._currentDragPosition.x != 0 || this._currentDragPosition.y != 0);
+      (this._startDragPosition.x != 0 || this._startDragPosition.y != 0);
 
     if (this._value != this.value) {
       this._value = this.value;
@@ -444,12 +444,12 @@ export class PokerCard extends Component {
     let graphicVectors;
 
     this._startDragPosition = v2(
-      startDraggingPosition.x * this.RIGHT,
-      startDraggingPosition.y * this.TOP
+      startDraggingPosition.x * RIGHT,
+      startDraggingPosition.y * TOP
     );
     this._currentDragPosition = v2(
-      draggingPosition.x * this.RIGHT,
-      draggingPosition.y * this.TOP
+      draggingPosition.x * RIGHT,
+      draggingPosition.y * TOP
     );
 
     graphicVectors = getFoldGraphic(
