@@ -2,7 +2,7 @@
 
 ## 概述
 
-該元件適用於 CocosCreator 2.2.3 ＋
+該元件適用於 CocosCreator 3.8.2＋
 
 元件內容含有 52 張鋪克牌（可自定義）、翻牌動畫、蓋牌動畫、瞇牌互動
 
@@ -10,15 +10,7 @@
 
 ## 範例展示
 
-![image](./doc/flip.gif)
-![image](./doc/auto.gif)
-![image](./doc/peek.gif)
-
----
-
-## 匯入組件
-
-- 尚未匯出，稍等後續版本
+<!-- TODO: 補上掩飾連結 -->
 
 ---
 
@@ -35,52 +27,39 @@
 
 - 方法
 
-> - 翻牌:flipUp
->
-> ```js
-> leftPoker.flipUp();
-> ```
->
-> - 蓋牌:flipDown
->
-> ```js
-> leftPoker.flipDown();
-> ```
->
-> - 重設:reset
->
-> ```js
-> leftPoker.reset();
-> ```
->
-> - 同步瞇牌:synchronizePeeking
->
-> ```js
-> let startDraggingPosition = cc.v2(0, 0);
-> let draggingPosition = cc.v2(10, 0);
-> leftPoker.synchronizePeeking(startDraggingPosition, draggingPosition);
-> ```
+```ts
+// 翻牌
+leftPoker.flipUp();
+
+// 蓋牌
+leftPoker.flipDown();
+
+// TODO: (開牌的情況reset目前有問題)
+// 重設
+leftPoker.reset();
+
+
+// 同步瞇牌(位置單位為百分比 -100%~100%)
+let startDraggingPosition = cc.v2(0, 0);
+let draggingPosition = cc.v2(0.3, 0);
+leftPoker.synchronizePeeking(startDraggingPosition, draggingPosition);
+
+```
 
 - 事件
 
-> - 瞇牌事件:PokerCardPeeking
->
-> ```js
-> import {PEEKING_EVENT} from './PokerCard'
-> leftPoker.node.on(PEEKING_EVENT, onPeeking);
-> function onPeeking(startPosition, dargPostion) {
->   //startPosition:cc.v2
->   //dargPostion:cc.v2
->   //做些事情
-> }
-> ```
->
-> - 重設事件:PokerCardReseting
->
-> ```js
-> import {RESETING_EVENT} from './PokerCard'
-> leftPoker.node.on(RESETING_EVENT, onReset);
-> function onReset( ) {
->   //做些事情
-> }
-> ```
+```ts
+import {PEEKING_EVENT,RESETTING_EVENT} from './PokerCard'
+// 瞇牌事件
+leftPoker.node.on(PEEKING_EVENT, onPeeking);
+// 重設事件
+leftPoker.node.on(RESETING_EVENT, onReset);
+
+function onPeeking(startPosition:cc.v2, dargPosition:cc.v2) {
+   //做些事情
+ }
+ 
+function onReset( ) {
+  //做些事情
+}
+ ```
