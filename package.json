@@ -1,7 +1,13 @@
 {
-  "name": "cocos-creator-poker2",
+  "name": "cocos-creator-poker",
   "uuid": "89857647-b5bd-4580-a075-27d5923eeed1",
   "creator": {
     "version": "3.8.2"
+  },
+  "dependencies": {
+    "tweakpane": "^4.0.4"
+  },
+  "devDependencies": {
+    "@tweakpane/core": "^2.0.4"
   }
 }
